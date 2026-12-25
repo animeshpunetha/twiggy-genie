@@ -61,17 +61,26 @@ class TokenOut(BaseModel):
 # --- Catalogue --------------------------------------------------------------
 
 
+# Named field types, so the HTTP API and the MCP tools share one set of limits and hints.
+Query = Annotated[
+    str | None, Field(max_length=100, description="Dish or restaurant name, e.g. 'paneer biryani'")
+]
+MaxPrice = Annotated[int | None, Field(gt=0, description="Highest price per dish, rupees")]
+MinRating = Annotated[float | None, Field(ge=0, le=5, description="Lowest restaurant rating")]
+MaxEta = Annotated[int | None, Field(gt=0, description="Longest delivery time in minutes")]
+MinSpice = Annotated[int | None, Field(ge=0, le=5, description="4 or more is spicy")]
+MaxSpice = Annotated[int | None, Field(ge=0, le=5, description="2 or less is mild")]
+
+
 class SearchFilters(BaseModel):
-    query: str | None = Field(
-        default=None, max_length=100, description="Dish or restaurant name, e.g. 'paneer biryani'"
-    )
+    query: Query = None
     cuisine: Cuisine | None = None
     veg_only: bool = False
-    max_price: int | None = Field(default=None, gt=0, description="Highest price per dish, rupees")
-    min_rating: float | None = Field(default=None, ge=0, le=5, description="Restaurant rating")
-    max_eta_minutes: int | None = Field(default=None, gt=0)
-    min_spice: int | None = Field(default=None, ge=0, le=5, description="4 or more is spicy")
-    max_spice: int | None = Field(default=None, ge=0, le=5, description="2 or less is mild")
+    max_price: MaxPrice = None
+    min_rating: MinRating = None
+    max_eta_minutes: MaxEta = None
+    min_spice: MinSpice = None
+    max_spice: MaxSpice = None
 
 
 class RestaurantOut(BaseModel):
@@ -133,16 +142,22 @@ class CartMode(StrEnum):
     SET = "set"
 
 
+DishId = Annotated[str, Field(max_length=10, examples=["D0001"])]
+Quantity = Annotated[int, Field(ge=0, le=50)]
+Mode = Annotated[
+    CartMode,
+    Field(
+        description="'add' increases the quantity. 'set' replaces it, and set 0 removes the dish."
+    ),
+]
+ReplaceCart = Annotated[bool, Field(description="Empty the cart first, e.g. to switch restaurants")]
+
+
 class AddToCartIn(BaseModel):
-    dish_id: str = Field(max_length=10, examples=["D0001"])
-    quantity: int = Field(default=1, ge=0, le=50)
-    mode: CartMode = Field(
-        default=CartMode.ADD,
-        description="'add' increases the quantity. 'set' replaces it, and set 0 removes the dish.",
-    )
-    replace_cart: bool = Field(
-        default=False, description="Empty the cart first, e.g. to switch restaurants"
-    )
+    dish_id: DishId
+    quantity: Quantity = 1
+    mode: Mode = CartMode.ADD
+    replace_cart: ReplaceCart = False
 
 
 class CartItemOut(BaseModel):
@@ -163,10 +178,16 @@ class CartOut(BaseModel):
 # --- Checkout and orders ----------------------------------------------------
 
 
+MaxTotal = Annotated[
+    int | None, Field(gt=0, description="Refuse the preview if the cart costs more than this")
+]
+ConfirmationId = Annotated[
+    str, Field(max_length=100, description="From preview_order, or from a reconfirmation")
+]
+
+
 class PreviewIn(BaseModel):
-    max_total: int | None = Field(
-        default=None, gt=0, description="Refuse the preview if the cart costs more than this"
-    )
+    max_total: MaxTotal = None
 
 
 class PreviewOut(BaseModel):
@@ -179,7 +200,7 @@ class PreviewOut(BaseModel):
 
 
 class PlaceOrderIn(BaseModel):
-    confirmation_id: str = Field(max_length=100)
+    confirmation_id: ConfirmationId
 
 
 class OrderOut(BaseModel):
