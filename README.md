@@ -89,6 +89,16 @@ python scripts/chat.py --diet veg --allergens peanut --city Bengaluru
 
 Genie is a small loop around Gemini that uses the same `/mcp` tools as every other assistant. It places an order only if the user has already seen the preview and their latest message says yes. That check is in `app/agent/gate.py`, not in the prompt.
 
+## Run the evals
+
+`evals/run_evals.py` sends all 40 sample requests to a running server, answers yes when Genie asks, and checks the saved orders against the dataset. From the repo root, with the backend's virtual environment active:
+
+```powershell
+python evals/run_evals.py https://twiggy-genie-mf1d.onrender.com --name first-run
+```
+
+It saves every chat and a summary in `evals/results`. If it stops at Gemini's usage limit, run the same command again to continue.
+
 ## Run tests
 
 ```powershell
