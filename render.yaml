@@ -5,10 +5,18 @@ services:
     plan: free
     region: singapore
     rootDir: backend
-    buildCommand: pip install -r requirements.txt
+    # One service for everything: FastAPI also serves the built website.
+    buildCommand: pip install -r requirements.txt && cd ../frontend && npm ci && npm run build
     startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips='*'
     healthCheckPath: /health
+    # Without this, a push that only changes the website would not deploy.
+    buildFilter:
+      paths:
+        - backend/**
+        - frontend/**
     envVars:
+      - key: NODE_VERSION
+        value: 22.24.0
       # Secrets: set in the Render dashboard, never here.
       - key: DATABASE_URL
         sync: false

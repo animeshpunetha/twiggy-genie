@@ -1,7 +1,6 @@
 """Genie chat over SSE: the reply arrives as a stream of small JSON events."""
 
 import asyncio
-import json
 from collections.abc import AsyncIterator
 from typing import Annotated
 
@@ -14,6 +13,7 @@ from app.agent.llm import LLM, get_llm
 from app.agent.prompt import build_system_prompt
 from app.api.deps import SessionDep, UserDep, bearer
 from app.api.rate_limit import RateLimit
+from app.api.sse import format_event, stream_events
 from app.schemas import ChatIn
 
 router = APIRouter(prefix="/api", tags=["genie"])
@@ -33,11 +33,7 @@ def send_message(
     """Events: conversation, text, tool_call, tool_result, error, done."""
     chat_user = ChatUser(user.id, credentials.credentials, build_system_prompt(user.profile))
     session.close()  # a reply can take a while, so give the database connection back now
-    return StreamingResponse(
-        _stream_turn(llm, chat_user, str(data.conversation_id), data.message),
-        media_type="text/event-stream",
-        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
-    )
+    return stream_events(_stream_turn(llm, chat_user, str(data.conversation_id), data.message))
 
 
 async def _stream_turn(
@@ -51,10 +47,6 @@ async def _stream_turn(
     task.add_done_callback(running_turns.discard)
     task.add_done_callback(lambda _: events.put_nowait(None))
 
-    yield _sse({"type": "conversation", "id": conversation_id})
+    yield format_event({"type": "conversation", "id": conversation_id})
     while (event := await events.get()) is not None:
-        yield _sse(event)
-
-
-def _sse(event: dict) -> str:
-    return f"data: {json.dumps(event, ensure_ascii=False)}\n\n"
+        yield format_event(event)

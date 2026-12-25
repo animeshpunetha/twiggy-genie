@@ -1,3 +1,4 @@
+import json
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 
@@ -145,3 +146,19 @@ def test_double_click_places_one_order(shopper):
         responses = list(pool.map(lambda _: shopper.place(confirmation_id), range(8)))
     assert sorted(r.status_code for r in responses) == [200] + [409] * 7
     assert len(shopper.get("/orders").json()) == 1
+
+
+def test_order_updates_are_streamed_until_the_end(shopper, new_shopper, session, monkeypatch):
+    """The order moves on while we watch: each check finds it 30 seconds older."""
+    order_id = shopper.place(shopper.preview()["confirmation_id"]).json()["order"]["id"]
+
+    async def thirty_seconds_later(_):
+        session.get(Order, order_id).placed_at -= timedelta(seconds=30)
+        session.commit()
+
+    monkeypatch.setattr("app.api.commerce.asyncio.sleep", thirty_seconds_later)
+    events = shopper.get(f"/orders/{order_id}/events").text.split("\n\n")
+    statuses = [json.loads(event.removeprefix("data: "))["status"] for event in events if event]
+    assert statuses == ["PLACED", "ACCEPTED", "PREPARING", "OUT_FOR_DELIVERY", "DELIVERED"]
+
+    assert error_code(new_shopper().get(f"/orders/{order_id}/events")) == "ORDER_NOT_FOUND"

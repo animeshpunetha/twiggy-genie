@@ -1,0 +1,47 @@
+@import "tailwindcss";
+@import "@fontsource-variable/bricolage-grotesque";
+
+@theme {
+  --font-sans: "Bricolage Grotesque Variable", system-ui, sans-serif;
+  --color-page: #eef2ea;
+  --color-line: #d5ddcf;
+  --color-ink: #18231c;
+  --color-muted: #566359;
+  --color-leaf: #1c5a3c;
+  --color-leaf-dark: #134430;
+  --color-turmeric: #f4b81c;
+  --color-chilli: #ad2e1f;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    @apply bg-page text-ink antialiased;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-leaf);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .button {
+    @apply shrink-0 rounded-lg bg-leaf px-4 py-2.5 font-semibold text-white hover:bg-leaf-dark disabled:opacity-50;
+  }
+  .button-quiet {
+    @apply rounded-lg border border-line bg-white px-4 py-2.5 font-semibold hover:border-leaf disabled:opacity-50;
+  }
+  .field {
+    @apply mt-1 w-full rounded-lg border border-line bg-white px-3 py-2.5 text-base font-normal;
+  }
+  .card {
+    @apply rounded-xl border border-line bg-white p-4;
+  }
+}

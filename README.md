@@ -2,9 +2,9 @@
 
 Order food from any AI assistant, over MCP.
 
-**Live:** https://twiggy-genie-mf1d.onrender.com (API docs at `/docs`, MCP server at `/mcp`)
+**Live:** https://twiggy-genie-mf1d.onrender.com ("Try it without an account" opens a demo user; API docs at `/docs`, MCP server at `/mcp`)
 
-**Status:** the Commerce API, safety rules, MCP server and Genie agent are done. The website and evals come next.
+**Status:** the Commerce API, safety rules, MCP server, Genie agent and website are done. Evals come next.
 
 ## Run locally (Windows PowerShell)
 
@@ -20,6 +20,16 @@ uvicorn app.main:app --reload
 ```
 
 Open http://localhost:8000/docs. The first start creates the tables and loads the dataset.
+
+3. For the website, install Node.js 22.12 or newer. Then, in a second terminal:
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+Open http://localhost:5173. On the live site, `npm run build` creates `frontend/dist` and FastAPI serves it, so there is only one server.
 
 ## Get a test token
 
