@@ -6,7 +6,7 @@ from uuid import uuid4
 import pytest
 from google.genai import types
 
-from app.agent.gate import says_yes
+from app.agent.gate import says_yes, spending_limit
 from app.agent.genie import MAX_STEPS
 from app.agent.llm import LLMError, Reply, _append, get_llm
 from app.main import app
@@ -212,3 +212,46 @@ def test_streamed_text_is_joined_but_signed_parts_are_kept():
     ):
         _append(parts, part)
     assert [(part.text, part.thought_signature) for part in parts] == [("Hello", None), ("", b"x")]
+
+
+@pytest.mark.parametrize(
+    ("message", "limit"),
+    [
+        ("a dessert under 150", 150),
+        ("paneer below ₹1,200 please", 1200),
+        ("my budget is rs 400", 400),
+        ("something spicy under 300 that arrives within 30 minutes", 300),
+        ("something that arrives within 30 minutes", None),
+        ("30 min ke andar kuch bhi", None),
+        ("300 ke andar kuch spicy", 300),
+        ("lunch for 4, under 200 each", None),
+        ("order 10 paneer biryanis", None),
+        ("make it 2", None),
+        ("500", 500),
+    ],
+)
+def test_reading_the_spending_limit(message, limit):
+    assert spending_limit([types.UserContent(message)]) == limit
+
+
+def test_limit_stays_until_the_user_changes_it():
+    chat = [types.UserContent("under 150"), types.UserContent("Yes please, you choose.")]
+    assert spending_limit(chat) == 150
+    assert spending_limit([*chat, types.UserContent("ok, under 400")]) == 400
+    assert spending_limit([*chat, types.UserContent("there is no limit")]) is None
+
+
+def test_limit_holds_when_the_llm_forgets_it(new_chat):
+    chat = new_chat()
+    chat.say("something under 150", "Nothing found. Shall I try something else?")
+    refused = tool_results(chat.say("yes, you choose", ADD_DOSA, PREVIEW, "Above your limit."))[1]
+    assert "above the limit of ₹150" in refused["error"]
+
+    events = chat.say("ok, under 400", PREVIEW, "₹343 in total. Reply yes to order.")
+    assert "result" in tool_results(events)[0]
+    chat.say("yes", place_last_preview, "Ordered!")
+    assert len(chat.shopper.get("/orders").json()) == 1
+
+    # The limit belonged to that order, so it does not affect the next one.
+    events = chat.say("two dosas", [*ADD_DOSA, *ADD_DOSA], PREVIEW, "Reply yes to order.")
+    assert "result" in tool_results(events)[-1]

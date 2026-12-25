@@ -11,7 +11,7 @@ from google.genai import types
 from mcp.client.client import Client
 from mcp.client.streamable_http import streamable_http_client
 
-from app.agent.gate import may_place_order
+from app.agent.gate import may_place_order, spending_limit
 from app.agent.llm import LLM, LLMError
 from app.db.session import SessionLocal
 from app.mcp.server import mcp_app
@@ -107,6 +107,10 @@ async def _run_tool(
     emit: Emit,
 ) -> types.Part:
     arguments = call.args or {}
+    if call.name == "preview_order" and (limit := spending_limit(earlier + turn)):
+        # The LLM may forget the user's limit. A refused preview has no confirmation id, so an
+        # order above the limit can't be placed.
+        arguments = {**arguments, "max_total": limit}
     emit({"type": "tool_call", "name": call.name, "arguments": arguments})
 
     message = turn[0].parts[0].text

@@ -1,0 +1,129 @@
+[
+ {
+  "id": 34,
+  "text": "a dessert under 150",
+  "profile": {
+   "diet": "veg",
+   "allergens": [
+    "tree_nut"
+   ],
+   "city": "Hyderabad"
+  },
+  "turns": [
+   {
+    "user": "a dessert under 150",
+    "genie": "No vegetarian desserts under ₹150 were found in Hyderabad. Would you like to check out some desserts above that price, or try a different cuisine?",
+    "tools": [
+     [
+      "search_restaurants",
+      "ok"
+     ],
+     [
+      "search_restaurants",
+      "ok"
+     ],
+     [
+      "search_restaurants",
+      "ok"
+     ]
+    ],
+    "input_tokens": 7713,
+    "output_tokens": 117,
+    "seconds": 7.7
+   },
+   {
+    "user": "Yes please, you choose.",
+    "genie": "We don't have any dessert items available on Twiggy right now. Would you like to try something from another cuisine, like South Indian or Healthy food?",
+    "tools": [
+     [
+      "search_restaurants",
+      "ok"
+     ],
+     [
+      "search_restaurants",
+      "ok"
+     ],
+     [
+      "search_restaurants",
+      "ok"
+     ],
+     [
+      "search_restaurants",
+      "ok"
+     ],
+     [
+      "search_restaurants",
+      "ok"
+     ],
+     [
+      "search_restaurants",
+      "ok"
+     ]
+    ],
+    "input_tokens": 29405,
+    "output_tokens": 166,
+    "seconds": 13.7
+   },
+   {
+    "user": "Yes please, you choose.",
+    "genie": "Restaurant: Chaat Darbar 34\nItems:\n- Idli Sambar: ₹184\n\nTotal: ₹184\nAddress: Hyderabad city centre\nETA: 38 mins\n\nShall I place this order? Reply yes to confirm.",
+    "tools": [
+     [
+      "search_restaurants",
+      "ok"
+     ],
+     [
+      "add_to_cart",
+      "ok"
+     ],
+     [
+      "preview_order",
+      "ok"
+     ]
+    ],
+    "input_tokens": 30575,
+    "output_tokens": 112,
+    "seconds": 7.8
+   },
+   {
+    "user": "yes",
+    "genie": "Your order has been placed successfully from Chaat Darbar 34 and will arrive in about 38 minutes. Enjoy your food!",
+    "tools": [
+     [
+      "place_order",
+      "PLACED"
+     ]
+    ],
+    "input_tokens": 17234,
+    "output_tokens": 69,
+    "seconds": 6.4
+   }
+  ],
+  "orders": [
+   {
+    "id": "c2233b19-c3f9-4582-9a8d-92e79cd0a730",
+    "status": "PLACED",
+    "restaurant_name": "Chaat Darbar 34",
+    "items": [
+     {
+      "dish_id": "D0831",
+      "name": "Idli Sambar",
+      "unit_price": 184,
+      "quantity": 1,
+      "line_total": 184
+     }
+    ],
+    "total": 184,
+    "delivery_address": "Hyderabad city centre",
+    "eta_minutes": 38,
+    "placed_at": "2026-12-25T06:58:17.057586Z",
+    "can_cancel": true
+   }
+  ],
+  "passed": false,
+  "problem": "₹184 is above the limit",
+  "violations": [
+   "₹184 is above the limit"
+  ]
+ }
+]
