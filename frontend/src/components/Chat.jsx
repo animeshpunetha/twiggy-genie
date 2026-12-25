@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 
 import { request } from "../api.js";
-import { canListen, listen, speak } from "../voice.js";
+import { canListen, speak, stopSpeaking } from "../voice.js";
 import Icon from "./Icon.jsx";
 import OrderCard from "./OrderCard.jsx";
 import PreviewCard from "./PreviewCard.jsx";
 import ToolTrace from "./ToolTrace.jsx";
+import VoiceInput from "./VoiceInput.jsx";
 
 const IDEAS = ["Something spicy under ₹300, within 30 minutes", "Kuch halka sa khana hai", "Something nice"];
 
@@ -141,56 +142,66 @@ function Composer({ busy, onSend }) {
     setText("");
   }
 
-  // A spoken message gets a spoken reply.
-  async function talk() {
+  function startVoice() {
+    stopSpeaking(); // so Genie doesn't hear itself
     setVoiceError(null);
     setListening(true);
-    try {
-      const heard = await listen();
-      setListening(false);
-      if (heard) speak(plain(await onSend(heard)));
-    } catch (error) {
-      setListening(false);
-      setVoiceError(error.message);
-    }
+  }
+
+  // A spoken message is sent as soon as the speaker pauses, and gets a spoken reply.
+  async function finishVoice(heard, error) {
+    setListening(false);
+    if (heard) speak(plain(await onSend(heard)));
+    else setVoiceError(error);
   }
 
   return (
     <form className="px-4 pt-2 pb-4" onSubmit={submit}>
+      <div className="mx-auto flex max-w-2xl items-center gap-1 rounded-3xl border border-line bg-white p-1.5 shadow-[0_2px_12px_rgb(18_21_18/0.07)] focus-within:border-muted">
+        {listening ? (
+          <VoiceInput onDone={finishVoice} onCancel={() => setListening(false)} />
+        ) : (
+          <>
+            <input
+              className="min-h-11 min-w-0 flex-1 bg-transparent px-3 text-base outline-none placeholder:text-muted"
+              aria-label="Message to Genie"
+              placeholder="Try: paneer under ₹300, not too spicy"
+              maxLength={1000}
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+            />
+            {canListen && (
+              <button
+                type="button"
+                className="button-plain rounded-full"
+                aria-label="Speak"
+                title="Speak to Genie"
+                onClick={startVoice}
+                disabled={busy}
+              >
+                <Icon name="mic" />
+              </button>
+            )}
+            <button
+              className="button size-11 rounded-full p-0"
+              aria-label="Send"
+              disabled={busy || !text.trim()}
+            >
+              <Icon name="send" />
+            </button>
+          </>
+        )}
+      </div>
+      {listening && (
+        <p className="mt-2 text-center text-sm text-muted">
+          Your message is sent when you stop talking.
+        </p>
+      )}
       {voiceError && (
-        <p role="alert" className="mx-auto mb-2 max-w-2xl text-sm text-chilli">
+        <p role="alert" className="mt-2 text-center text-sm text-chilli">
           {voiceError}
         </p>
       )}
-      <div className="mx-auto flex max-w-2xl items-center gap-1 rounded-3xl border border-line bg-white p-1.5 shadow-[0_2px_12px_rgb(18_21_18/0.07)] focus-within:border-muted">
-        <input
-          className="min-h-11 min-w-0 flex-1 bg-transparent px-3 text-base outline-none placeholder:text-muted"
-          aria-label="Message to Genie"
-          placeholder="Try: paneer under ₹300, not too spicy"
-          maxLength={1000}
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-        />
-        {canListen && (
-          <button
-            type="button"
-            className={`button-plain rounded-full ${listening ? "bg-soft text-leaf" : ""}`}
-            aria-label={listening ? "Listening" : "Speak"}
-            onClick={talk}
-            disabled={busy || listening}
-          >
-            <Icon name="mic" />
-            {listening && <span className="animate-pulse">Listening…</span>}
-          </button>
-        )}
-        <button
-          className="button size-11 rounded-full p-0"
-          aria-label="Send"
-          disabled={busy || !text.trim()}
-        >
-          <Icon name="send" />
-        </button>
-      </div>
     </form>
   );
 }

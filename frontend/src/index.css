@@ -31,7 +31,17 @@
   }
 }
 
+@keyframes wave {
+  50% {
+    transform: scaleY(0.7);
+  }
+}
+
 @layer components {
+  /* Sound bars when the real sound level isn't available. */
+  .wave {
+    animation: wave 1s ease-in-out infinite;
+  }
   .button {
     @apply inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-ink px-4 font-medium text-white transition-colors hover:bg-ink/85 disabled:opacity-40;
   }
