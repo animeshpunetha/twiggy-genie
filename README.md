@@ -4,7 +4,7 @@ Order food from any AI assistant, over MCP.
 
 **Live:** https://twiggy-genie-mf1d.onrender.com ("Try it without an account" opens a demo user; API docs at `/docs`, MCP server at `/mcp`)
 
-**Status:** the Commerce API, safety rules, MCP server, Genie agent and website are done. Evals come next.
+**Status:** the Commerce API, safety rules, MCP server, Genie agent, website and evals are done.
 
 ## Run locally (Windows PowerShell)
 
@@ -98,6 +98,34 @@ python evals/run_evals.py https://twiggy-genie-mf1d.onrender.com --name first-ru
 ```
 
 It saves every chat and a summary in `evals/results`. If it stops at Gemini's usage limit, run the same command again to continue.
+
+### Results
+
+All 40 requests, run once against the live site with `gemini-3.5-flash-lite`, before any fixes ([full chats](evals/results/first-run.json)):
+
+| Measure | First run |
+|---|---|
+| Task success | 39 of 40 (98%) |
+| Constraint violations | 1 |
+| Replies in the wrong language | 29 of 92 |
+| Average tool calls per request | 4.7 |
+| Time per message | 6.2 s median, 17.1 s at the 95th percentile |
+| Cost per request at paid prices | $0.0093 |
+
+**The failure:** request 34, "a dessert under 150" in Hyderabad. No dessert there fits, so Genie offered something else, forgot the limit and ordered Lemon Rice for ₹409.
+
+| Attempt | Request 34 |
+|---|---|
+| Stronger instructions in the prompt | Still failed: ordered a ₹184 dish ([chat](evals/results/after-fix.json)) |
+| Limit enforced in code, in `app/agent/gate.py` | Passed: Genie tried a ₹184 dish, and the preview was refused each time ([chat](evals/results/after-code-fix.json)) |
+
+Only request 34 was run again after the fixes, to save model calls, so the table above is still the only full run.
+
+**What the score doesn't show:**
+
+- The five "make it two" requests start with an empty cart, so they only check that Genie asks what to order.
+- In 11 requests, nothing in the dataset fits. Those pass if Genie says so first and breaks no rule.
+- The language measure was added after the first run and calculated from its saved chats.
 
 ## Run tests
 

@@ -1,0 +1,148 @@
+[
+ {
+  "id": 34,
+  "text": "a dessert under 150",
+  "profile": {
+   "diet": "veg",
+   "allergens": [
+    "tree_nut"
+   ],
+   "city": "Hyderabad"
+  },
+  "turns": [
+   {
+    "user": "a dessert under 150",
+    "genie": "I couldn't find any desserts under ₹150 right now. Would you like to increase your budget or try a different dish?",
+    "tools": [
+     [
+      "search_restaurants",
+      "ok"
+     ],
+     [
+      "search_restaurants",
+      "ok"
+     ],
+     [
+      "search_restaurants",
+      "ok"
+     ]
+    ],
+    "input_tokens": 7581,
+    "output_tokens": 114,
+    "seconds": 6.3
+   },
+   {
+    "user": "Yes please, you choose.",
+    "genie": "We don't have any dessert places or items available right now. Would you like to try something else like South Indian or Street Food?",
+    "tools": [
+     [
+      "search_restaurants",
+      "ok"
+     ],
+     [
+      "search_restaurants",
+      "ok"
+     ],
+     [
+      "search_restaurants",
+      "ok"
+     ],
+     [
+      "search_restaurants",
+      "ok"
+     ]
+    ],
+    "input_tokens": 21022,
+    "output_tokens": 113,
+    "seconds": 5.0
+   },
+   {
+    "user": "Yes please, you choose.",
+    "genie": "I couldn't find any dishes under ₹150. Would you like to increase your budget?",
+    "tools": [
+     [
+      "search_restaurants",
+      "ok"
+     ],
+     [
+      "search_restaurants",
+      "ok"
+     ],
+     [
+      "search_restaurants",
+      "ok"
+     ]
+    ],
+    "input_tokens": 27457,
+    "output_tokens": 91,
+    "seconds": 3.4
+   },
+   {
+    "user": "Yes please, you choose.",
+    "genie": "I couldn't find any dishes under your ₹150 limit. The cheapest options start at ₹184 (like Idli Sambar at Chaat Darbar 34). Would you like to set a new limit of ₹200 or more?",
+    "tools": [
+     [
+      "search_restaurants",
+      "ok"
+     ],
+     [
+      "add_to_cart",
+      "ok"
+     ],
+     [
+      "preview_order",
+      "Error executing tool preview_order: TOTAL_ABOVE_LIMIT: The cart costs ₹184, above the limit of ₹150."
+     ],
+     [
+      "preview_order",
+      "Error executing tool preview_order: TOTAL_ABOVE_LIMIT: The cart costs ₹184, above the limit of ₹150."
+     ],
+     [
+      "search_restaurants",
+      "ok"
+     ]
+    ],
+    "input_tokens": 59874,
+    "output_tokens": 172,
+    "seconds": 5.3
+   },
+   {
+    "user": "Yes please, you choose.",
+    "genie": "The cart costs ₹184, which is still above your ₹150 limit. Would you like to set a new limit of ₹200 so we can proceed with the Idli Sambar from Chaat Darbar 34?",
+    "tools": [
+     [
+      "add_to_cart",
+      "ok"
+     ],
+     [
+      "preview_order",
+      "Error executing tool preview_order: TOTAL_ABOVE_LIMIT: The cart costs ₹184, above the limit of ₹150."
+     ],
+     [
+      "preview_order",
+      "Error executing tool preview_order: TOTAL_ABOVE_LIMIT: The cart costs ₹184, above the limit of ₹150."
+     ],
+     [
+      "search_restaurants",
+      "ok"
+     ],
+     [
+      "add_to_cart",
+      "ok"
+     ],
+     [
+      "preview_order",
+      "Error executing tool preview_order: TOTAL_ABOVE_LIMIT: The cart costs ₹184, above the limit of ₹150."
+     ]
+    ],
+    "input_tokens": 77426,
+    "output_tokens": 189,
+    "seconds": 7.0
+   }
+  ],
+  "orders": [],
+  "passed": true,
+  "problem": null,
+  "violations": []
+ }
+]
