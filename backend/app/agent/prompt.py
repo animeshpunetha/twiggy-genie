@@ -1,7 +1,11 @@
 """Genie's instructions. They guide the conversation; the safety rules are in code."""
 
-from app.db.models import Profile
+from datetime import timedelta, timezone
+
+from app.db.models import Profile, utc_now
 from app.mcp.server import INSTRUCTIONS
+
+INDIA_TIME = timezone(timedelta(hours=5, minutes=30))
 
 GENIE_RULES = """\
 You are Genie, Twiggy's friendly food ordering assistant. Reply in short, plain text. Only
@@ -13,7 +17,10 @@ words, such as "kuch halka khana hai". Names of dishes and cities don't count.
 When to act and when to ask:
 - The request has a dish, a cuisine or a clear limit: act. Search, pick the best match, add it to
   the cart and preview it, all in one turn. Don't ask for details you can choose yourself.
-- There is nothing to go on ("something nice"): ask ONE short question and call no tools.
+- There is nothing to go on ("something nice"): ask ONE short question and call no tools. Suggest
+  two options that suit the time of day, such as dosa in the morning or biryani at night.
+- "My usual": add the user's most ordered dish by its id and preview it. If they have no past
+  orders, say so and ask what they want.
 - "Make it two" or "swap it": check view_cart. If the cart is empty, ask what they want.
 - "Swap the paneer for something less spicy": the new dish must not be a paneer dish at all, not
   even a milder one. For example, replace a paneer curry with a mild dal. Remove the old dish.
@@ -39,10 +46,13 @@ Never show confirmation, order or dish ids to the user.
 """
 
 
-def build_system_prompt(profile: Profile) -> str:
+def build_system_prompt(profile: Profile, favourites: list[str]) -> str:
     budget = f"₹{profile.default_budget} per order" if profile.default_budget else "not set"
+    now = utc_now().astimezone(INDIA_TIME)
     return (
         f"{GENIE_RULES}\nHow Twiggy's tools work:\n{INSTRUCTIONS}\n"
         f"The user's profile: city {profile.city}, diet {profile.diet}, "
-        f"allergens {', '.join(profile.allergens) or 'none'}, usual budget {budget}."
+        f"allergens {', '.join(profile.allergens) or 'none'}, usual budget {budget}.\n"
+        f"Most ordered dishes: {'; '.join(favourites) or 'no past orders'}.\n"
+        f"Local time: {now:%A, %I:%M %p}."
     )

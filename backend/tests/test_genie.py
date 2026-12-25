@@ -20,6 +20,7 @@ class FakeLLM:
         self.histories: list[list[types.Content]] = []
 
     async def reply(self, system, history, tools, on_text) -> Reply:
+        self.system = system
         self.histories.append(list(history))
         step = self.script.pop(0)
         if callable(step):
@@ -255,3 +256,17 @@ def test_limit_holds_when_the_llm_forgets_it(new_chat):
     # The limit belonged to that order, so it does not affect the next one.
     events = chat.say("two dosas", [*ADD_DOSA, *ADD_DOSA], PREVIEW, "Reply yes to order.")
     assert "result" in tool_results(events)[-1]
+
+
+def test_genie_knows_the_usual_order(new_chat):
+    chat = new_chat()
+    chat.say("a masala dosa", ADD_DOSA, PREVIEW, "Reply yes to order.")
+    assert "no past orders" in chat.llm.system
+    chat.say("yes", place_last_preview, "Ordered!")
+    chat.say("my usual", "Coming up.")
+    assert "(D0001, ordered 1x)" in chat.llm.system
+
+    order = chat.shopper.get("/orders").json()[0]
+    chat.shopper.post(f"/orders/{order['id']}/cancel")
+    chat.say("my usual", "You have no past orders.")
+    assert "no past orders" in chat.llm.system

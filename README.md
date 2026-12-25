@@ -4,7 +4,25 @@ Order food from any AI assistant, over MCP.
 
 **Live:** https://twiggy-genie-mf1d.onrender.com ("Try it without an account" opens a demo user; API docs at `/docs`, MCP server at `/mcp`)
 
-**Status:** the Commerce API, safety rules, MCP server, Genie agent, website and evals are done.
+**Try it:** click "Try it without an account", then ask for "something spicy under ₹300". How it works is in [ARCHITECTURE.md](ARCHITECTURE.md).
+
+## Features
+
+| Brief | Feature | Status |
+|---|---|---|
+| M1 | Sign up, log in, profile with diet, allergens and budget | Done |
+| M2 | Search, menus, carts and orders with a live status simulator | Done |
+| M3 | MCP server with 8 typed tools and a token per user | Done, tested in MCP Inspector |
+| M4 | Genie: multi-turn orders, one clarifying question, a preview and a yes | Done |
+| M5 | Diet, allergen, ₹2,000 and prompt injection guardrails in code | Done |
+| M6 | Evals over all 40 sample requests | Done, [results below](#results) |
+| G1 | Streaming replies with a readable list of steps | Done |
+| G2 | "My usual" from past orders | Done |
+| G3 | Live order status in the chat | Done |
+| Bonus | Voice: press Speak, and Genie answers aloud (Chrome, Edge or Safari) | Done |
+| Bonus | Hinglish: "kuch halka sa khana hai" | Done |
+| Bonus | Suggestions that suit the time of day | Done |
+| Bonus | Group orders | Not built |
 
 ## Run locally (Windows PowerShell)
 
@@ -135,3 +153,10 @@ pytest
 ```
 
 Tests use a temporary SQLite file, so they never touch your real database. Set `TEST_DATABASE_URL` to an empty Postgres database to also test row locking.
+
+## How AI was used
+
+- **Claude** wrote most of the code, tests and docs, one phase at a time, from a plan agreed before any code was written.
+- **Decisions made by me:** Python and FastAPI, free hosting, a simple agent loop without LangGraph, no delivery fee, and a second yes when an order goes over the user's own budget.
+- **Checks:** I ran the tests on my laptop and pushed every commit. The live site was tested after each phase, and the first eval run was saved before anything was fixed.
+- **Gemini** (`gemini-3.5-flash-lite`) runs Genie in the live app.

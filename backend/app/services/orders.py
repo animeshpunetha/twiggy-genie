@@ -1,9 +1,9 @@
 """Tracking and cancelling existing orders."""
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.db.models import Order, User, utc_now
+from app.db.models import Order, OrderItem, Restaurant, User, utc_now
 from app.domain.order_status import CANCELLABLE, status_at
 from app.errors import AppError, ErrorCode
 from app.schemas import CartItemOut, OrderOut
@@ -46,6 +46,24 @@ def list_orders(session: Session, user: User) -> list[OrderOut]:
         select(Order).where(Order.user_id == user.id).order_by(Order.placed_at.desc()).limit(20)
     )
     return [describe_order(order) for order in orders]
+
+
+def favourite_dishes(session: Session, user: User) -> list[str]:
+    """The user's most ordered dishes, for requests such as "my usual"."""
+    times = func.count()
+    rows = session.execute(
+        select(OrderItem.dish_id, OrderItem.name, Restaurant.name, times)
+        .join(Order, OrderItem.order_id == Order.id)
+        .join(Restaurant, Order.restaurant_id == Restaurant.id)
+        .where(Order.user_id == user.id, Order.cancelled_at.is_(None))
+        .group_by(OrderItem.dish_id, OrderItem.name, Restaurant.name)
+        .order_by(times.desc(), func.max(Order.placed_at).desc())
+        .limit(3)
+    )
+    return [
+        f"{dish} from {restaurant} ({dish_id}, ordered {count}x)"
+        for dish_id, dish, restaurant, count in rows
+    ]
 
 
 def track_order(session: Session, user: User, order_id: str) -> OrderOut:

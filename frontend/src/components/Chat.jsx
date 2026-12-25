@@ -1,15 +1,21 @@
 import { useEffect, useRef, useState } from "react";
 
+import { request } from "../api.js";
+import { canListen, listen, speak } from "../voice.js";
 import OrderCard from "./OrderCard.jsx";
 import PreviewCard from "./PreviewCard.jsx";
 import ToolTrace from "./ToolTrace.jsx";
 
-const IDEAS = [
-  "Something spicy under ₹300, within 30 minutes",
-  "A mild dinner for two",
-  "Kuch halka sa khana hai",
-  "Something nice",
-];
+const IDEAS = ["Something spicy under ₹300, within 30 minutes", "Kuch halka sa khana hai", "Something nice"];
+
+function ideaForNow() {
+  const hour = new Date().getHours();
+  if (hour >= 5 && hour < 11) return "A light South Indian breakfast";
+  if (hour >= 11 && hour < 16) return "A quick lunch under ₹300";
+  if (hour >= 16 && hour < 19) return "Street food for an evening snack";
+  if (hour >= 19 && hour < 23) return "A mild dinner for two";
+  return "A late-night dessert";
+}
 
 export default function Chat({ chat, token, profile }) {
   const { messages, busy, send } = chat;
@@ -23,7 +29,7 @@ export default function Chat({ chat, token, profile }) {
     <>
       <div className="flex-1 overflow-y-auto px-4 py-6" role="log" aria-label="Chat with Genie">
         <div className="mx-auto max-w-2xl space-y-5">
-          {messages.length === 0 && <Welcome profile={profile} onPick={send} />}
+          {messages.length === 0 && <Welcome token={token} profile={profile} onPick={send} />}
           {messages.map((message, index) =>
             message.role === "user" ? (
               <p
@@ -51,7 +57,18 @@ export default function Chat({ chat, token, profile }) {
   );
 }
 
-function Welcome({ profile, onPick }) {
+function Welcome({ token, profile, onPick }) {
+  const [hasOrders, setHasOrders] = useState(false);
+
+  useEffect(() => {
+    request("/orders", { token }).then(
+      (orders) => setHasOrders(orders.length > 0),
+      () => {},
+    );
+  }, [token]);
+
+  const ideas = [...(hasOrders ? ["My usual, please"] : []), ideaForNow(), ...IDEAS];
+
   return (
     <div className="pt-6">
       <h2 className="text-3xl font-bold">What are you hungry for?</h2>
@@ -62,7 +79,7 @@ function Welcome({ profile, onPick }) {
         </p>
       )}
       <div className="mt-5 flex flex-wrap gap-2">
-        {IDEAS.map((idea) => (
+        {ideas.map((idea) => (
           <button key={idea} className="button-quiet text-left font-medium" onClick={() => onPick(idea)}>
             {idea}
           </button>
@@ -104,6 +121,8 @@ function GenieMessage({ message, token, isLast, busy, onConfirm }) {
 
 function Composer({ busy, onSend }) {
   const [text, setText] = useState("");
+  const [listening, setListening] = useState(false);
+  const [voiceError, setVoiceError] = useState(null);
 
   function submit(event) {
     event.preventDefault();
@@ -112,8 +131,27 @@ function Composer({ busy, onSend }) {
     setText("");
   }
 
+  // A spoken message gets a spoken reply.
+  async function talk() {
+    setVoiceError(null);
+    setListening(true);
+    try {
+      const heard = await listen();
+      setListening(false);
+      if (heard) speak(await onSend(heard));
+    } catch (error) {
+      setListening(false);
+      setVoiceError(error.message);
+    }
+  }
+
   return (
     <form className="border-t border-line bg-white px-4 py-3" onSubmit={submit}>
+      {voiceError && (
+        <p role="alert" className="mx-auto mb-2 max-w-2xl text-sm font-semibold text-chilli">
+          {voiceError}
+        </p>
+      )}
       <div className="mx-auto flex max-w-2xl gap-2">
         <input
           className="field mt-0"
@@ -123,6 +161,11 @@ function Composer({ busy, onSend }) {
           value={text}
           onChange={(e) => setText(e.target.value)}
         />
+        {canListen && (
+          <button type="button" className="button-quiet" onClick={talk} disabled={busy || listening}>
+            {listening ? "Listening…" : "Speak"}
+          </button>
+        )}
         <button className="button" disabled={busy || !text.trim()}>
           Send
         </button>

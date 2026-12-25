@@ -15,6 +15,7 @@ from app.api.deps import SessionDep, UserDep, bearer
 from app.api.rate_limit import RateLimit
 from app.api.sse import format_event, stream_events
 from app.schemas import ChatIn
+from app.services.orders import favourite_dishes
 
 router = APIRouter(prefix="/api", tags=["genie"])
 
@@ -31,7 +32,8 @@ def send_message(
     llm: Annotated[LLM, Depends(get_llm)],
 ) -> StreamingResponse:
     """Events: conversation, text, tool_call, tool_result, error, done."""
-    chat_user = ChatUser(user.id, credentials.credentials, build_system_prompt(user.profile))
+    system_prompt = build_system_prompt(user.profile, favourite_dishes(session, user))
+    chat_user = ChatUser(user.id, credentials.credentials, system_prompt)
     session.close()  # a reply can take a while, so give the database connection back now
     return stream_events(_stream_turn(llm, chat_user, str(data.conversation_id), data.message))
 

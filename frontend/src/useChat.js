@@ -46,7 +46,9 @@ export function useChat(token, onToolResult) {
     }));
   }
 
+  /** Sends one message and returns Genie's full reply. */
   async function send(text) {
+    let reply = "";
     setBusy(true);
     setChat((chat) => ({
       ...chat,
@@ -60,12 +62,14 @@ export function useChat(token, onToolResult) {
       const body = { message: text, conversation_id: chat.id };
       await stream("/chat", { token, method: "POST", body }, (event) => {
         updateLast((message) => applyEvent(message, event));
+        if (event.type === "text") reply += event.text;
         if (event.type === "tool_result") onToolResult();
       });
     } catch (error) {
       updateLast((message) => ({ ...message, error: error.message }));
     }
     setBusy(false);
+    return reply;
   }
 
   return { messages: chat.messages, busy, send, startNew: () => setChat(newChat()) };
