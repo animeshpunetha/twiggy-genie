@@ -1,16 +1,16 @@
 @import "tailwindcss";
-@import "@fontsource-variable/bricolage-grotesque";
+@import "@fontsource-variable/geist";
 
 @theme {
-  --font-sans: "Bricolage Grotesque Variable", system-ui, sans-serif;
-  --color-page: #eef2ea;
-  --color-line: #d5ddcf;
-  --color-ink: #18231c;
-  --color-muted: #566359;
+  --font-sans: "Geist Variable", system-ui, sans-serif;
+  --color-page: #ffffff;
+  --color-soft: #f5f6f4;
+  --color-line: #e4e6e2;
+  --color-ink: #121512;
+  --color-muted: #5d645e;
   --color-leaf: #1c5a3c;
-  --color-leaf-dark: #134430;
-  --color-turmeric: #f4b81c;
-  --color-chilli: #ad2e1f;
+  --color-notice: #fdf3d3;
+  --color-chilli: #b3261e;
 }
 
 @layer base {
@@ -33,15 +33,22 @@
 
 @layer components {
   .button {
-    @apply shrink-0 rounded-lg bg-leaf px-4 py-2.5 font-semibold text-white hover:bg-leaf-dark disabled:opacity-50;
+    @apply inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-ink px-4 font-medium text-white transition-colors hover:bg-ink/85 disabled:opacity-40;
   }
   .button-quiet {
-    @apply rounded-lg border border-line bg-white px-4 py-2.5 font-semibold hover:border-leaf disabled:opacity-50;
+    @apply inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-line bg-white px-4 font-medium transition-colors hover:bg-soft disabled:opacity-40;
+  }
+  /* Header and dialog buttons: no border until you point at them. */
+  .button-plain {
+    @apply inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl px-3 text-sm font-medium transition-colors hover:bg-soft disabled:opacity-40;
+  }
+  .label {
+    @apply block text-sm font-medium;
   }
   .field {
-    @apply mt-1 w-full rounded-lg border border-line bg-white px-3 py-2.5 text-base font-normal;
+    @apply mt-1.5 min-h-11 w-full rounded-xl border border-line bg-white px-3 text-base font-normal placeholder:text-muted/80 hover:border-muted/50;
   }
   .card {
-    @apply rounded-xl border border-line bg-white p-4;
+    @apply rounded-2xl border border-line bg-white p-5 shadow-[0_1px_2px_rgb(18_21_18/0.05)];
   }
 }

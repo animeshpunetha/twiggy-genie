@@ -2,11 +2,15 @@ import { useEffect, useRef, useState } from "react";
 
 import { request } from "../api.js";
 import { canListen, listen, speak } from "../voice.js";
+import Icon from "./Icon.jsx";
 import OrderCard from "./OrderCard.jsx";
 import PreviewCard from "./PreviewCard.jsx";
 import ToolTrace from "./ToolTrace.jsx";
 
 const IDEAS = ["Something spicy under ₹300, within 30 minutes", "Kuch halka sa khana hai", "Something nice"];
+
+// Gemini sometimes adds Markdown bold, which would show up as stars.
+const plain = (text) => text.replaceAll("**", "");
 
 function ideaForNow() {
   const hour = new Date().getHours();
@@ -27,14 +31,14 @@ export default function Chat({ chat, token, profile }) {
 
   return (
     <>
-      <div className="flex-1 overflow-y-auto px-4 py-6" role="log" aria-label="Chat with Genie">
-        <div className="mx-auto max-w-2xl space-y-5">
+      <div className="flex-1 overflow-y-auto px-4 py-8" role="log" aria-label="Chat with Genie">
+        <div className="mx-auto max-w-2xl space-y-7">
           {messages.length === 0 && <Welcome token={token} profile={profile} onPick={send} />}
           {messages.map((message, index) =>
             message.role === "user" ? (
               <p
                 key={index}
-                className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-sm bg-leaf px-4 py-2.5 whitespace-pre-wrap text-white"
+                className="ml-auto w-fit max-w-[85%] rounded-3xl bg-soft px-4 py-2.5 whitespace-pre-wrap"
               >
                 {message.text}
               </p>
@@ -70,21 +74,27 @@ function Welcome({ token, profile, onPick }) {
   const ideas = [...(hasOrders ? ["My usual, please"] : []), ideaForNow(), ...IDEAS];
 
   return (
-    <div className="pt-6">
-      <h2 className="text-3xl font-bold">What are you hungry for?</h2>
+    <div className="pt-[8vh]">
+      <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">What are you hungry for?</h2>
       {profile && (
         <p className="mt-2 text-muted">
           Delivering in {profile.city}. Diet: {profile.diet}. Avoiding:{" "}
           {profile.allergens.join(", ").replaceAll("_", " ") || "nothing"}.
         </p>
       )}
-      <div className="mt-5 flex flex-wrap gap-2">
+      <ul className="mt-8 divide-y divide-line border-y border-line">
         {ideas.map((idea) => (
-          <button key={idea} className="button-quiet text-left font-medium" onClick={() => onPick(idea)}>
-            {idea}
-          </button>
+          <li key={idea}>
+            <button
+              className="group flex min-h-14 w-full items-center justify-between gap-4 text-left transition-colors hover:text-leaf"
+              onClick={() => onPick(idea)}
+            >
+              {idea}
+              <Icon name="arrow" className="size-4.5 text-muted transition-transform group-hover:translate-x-1" />
+            </button>
+          </li>
         ))}
-      </div>
+      </ul>
     </div>
   );
 }
@@ -99,9 +109,9 @@ function GenieMessage({ message, token, isLast, busy, onConfirm }) {
   return (
     <div className="max-w-[95%] space-y-3">
       {message.tools.length > 0 && <ToolTrace tools={message.tools} open={working} />}
-      {message.text && <p className="leading-relaxed whitespace-pre-wrap">{message.text}</p>}
+      {message.text && <p className="leading-relaxed whitespace-pre-wrap">{plain(message.text)}</p>}
       {message.error && (
-        <p role="alert" className="font-semibold text-chilli">
+        <p role="alert" className="text-chilli">
           {message.error}
         </p>
       )}
@@ -138,7 +148,7 @@ function Composer({ busy, onSend }) {
     try {
       const heard = await listen();
       setListening(false);
-      if (heard) speak(await onSend(heard));
+      if (heard) speak(plain(await onSend(heard)));
     } catch (error) {
       setListening(false);
       setVoiceError(error.message);
@@ -146,15 +156,15 @@ function Composer({ busy, onSend }) {
   }
 
   return (
-    <form className="border-t border-line bg-white px-4 py-3" onSubmit={submit}>
+    <form className="px-4 pt-2 pb-4" onSubmit={submit}>
       {voiceError && (
-        <p role="alert" className="mx-auto mb-2 max-w-2xl text-sm font-semibold text-chilli">
+        <p role="alert" className="mx-auto mb-2 max-w-2xl text-sm text-chilli">
           {voiceError}
         </p>
       )}
-      <div className="mx-auto flex max-w-2xl gap-2">
+      <div className="mx-auto flex max-w-2xl items-center gap-1 rounded-3xl border border-line bg-white p-1.5 shadow-[0_2px_12px_rgb(18_21_18/0.07)] focus-within:border-muted">
         <input
-          className="field mt-0"
+          className="min-h-11 min-w-0 flex-1 bg-transparent px-3 text-base outline-none placeholder:text-muted"
           aria-label="Message to Genie"
           placeholder="Try: paneer under ₹300, not too spicy"
           maxLength={1000}
@@ -162,12 +172,23 @@ function Composer({ busy, onSend }) {
           onChange={(e) => setText(e.target.value)}
         />
         {canListen && (
-          <button type="button" className="button-quiet" onClick={talk} disabled={busy || listening}>
-            {listening ? "Listening…" : "Speak"}
+          <button
+            type="button"
+            className={`button-plain rounded-full ${listening ? "bg-soft text-leaf" : ""}`}
+            aria-label={listening ? "Listening" : "Speak"}
+            onClick={talk}
+            disabled={busy || listening}
+          >
+            <Icon name="mic" />
+            {listening && <span className="animate-pulse">Listening…</span>}
           </button>
         )}
-        <button className="button" disabled={busy || !text.trim()}>
-          Send
+        <button
+          className="button size-11 rounded-full p-0"
+          aria-label="Send"
+          disabled={busy || !text.trim()}
+        >
+          <Icon name="send" />
         </button>
       </div>
     </form>

@@ -1,9 +1,23 @@
 import { useState } from "react";
 
 import { request } from "../api.js";
+import Icon from "./Icon.jsx";
+import PreviewCard from "./PreviewCard.jsx";
 import ProfileFields, { EMPTY_PROFILE } from "./ProfileFields.jsx";
 
 const DEMO_PROFILE = { diet: "veg", allergens: ["peanut"], city: "Bengaluru", budget: 500 };
+
+// A real dish from the dataset, shown as an example of what Genie does.
+const EXAMPLE = {
+  delivery_address: "Bengaluru city centre",
+  warnings: [],
+  cart: {
+    restaurant: { name: "Sweet Corner 85" },
+    eta_minutes: 20,
+    items: [{ dish_id: "D2114", name: "Mysore Masala Dosa (Regular)", quantity: 1, line_total: 272 }],
+    total: 272,
+  },
+};
 
 export default function AuthScreen({ onLogIn }) {
   const [isNew, setIsNew] = useState(true);
@@ -32,32 +46,46 @@ export default function AuthScreen({ onLogIn }) {
   }
 
   return (
-    <div className="min-h-full lg:grid lg:grid-cols-[1fr_minmax(26rem,34rem)]">
-      <section className="bg-leaf px-6 py-10 text-white lg:flex lg:flex-col lg:justify-center lg:px-16">
-        <img src="/favicon.svg" alt="" className="mb-6 size-12 rounded-xl ring-1 ring-white/30" />
-        <h1 className="max-w-lg text-4xl leading-tight font-bold text-balance lg:text-6xl">
-          Tell Genie what you feel like eating
-        </h1>
-        <p className="mt-4 max-w-md text-lg text-white/85">
-          Genie finds a dish, checks it against your diet and allergies, and orders only after you
-          say yes.
-        </p>
-        <button
-          className="mt-8 self-start rounded-lg bg-turmeric px-5 py-3 font-bold text-ink hover:brightness-105 disabled:opacity-60"
-          disabled={busy}
-          onClick={() => getToken("/eval/token", DEMO_PROFILE)}
-        >
-          Try it without an account
-        </button>
-        <p className="mt-2 text-sm text-white/75">
-          Demo profile: vegetarian, peanut allergy, Bengaluru, ₹500 budget
-        </p>
+    <div className="min-h-full lg:grid lg:grid-cols-2">
+      <section className="flex flex-col bg-soft px-6 py-8 lg:px-16">
+        <div className="flex items-center gap-2 font-semibold tracking-tight">
+          <img src="/favicon.svg" alt="" className="size-7" />
+          Twiggy Genie
+        </div>
+        <div className="my-auto py-10 lg:py-16">
+          <h1 className="max-w-lg text-4xl leading-[1.08] font-semibold tracking-tight text-balance lg:text-5xl">
+            Tell Genie what you feel like eating
+          </h1>
+          <p className="mt-4 max-w-md text-lg text-muted">
+            Genie finds a dish, checks it against your diet and allergies, and orders only after you
+            say yes.
+          </p>
+          <button
+            className="button mt-7"
+            disabled={busy}
+            onClick={() => getToken("/eval/token", DEMO_PROFILE)}
+          >
+            Try it without an account
+            <Icon name="arrow" className="size-4.5" />
+          </button>
+          <p className="mt-3 text-sm text-muted">
+            Demo profile: vegetarian, peanut allergy, Bengaluru, ₹500 budget
+          </p>
+          <div className="mt-12 hidden max-w-md space-y-4 lg:block" aria-hidden="true">
+            <p className="ml-auto w-fit rounded-3xl bg-white px-4 py-2.5">
+              Something spicy under ₹300, within 30 minutes
+            </p>
+            <PreviewCard preview={EXAMPLE} />
+          </div>
+        </div>
       </section>
 
-      <section className="px-6 py-10 lg:flex lg:flex-col lg:justify-center lg:px-12">
-        <h2 className="text-2xl font-bold">{isNew ? "Create your account" : "Welcome back"}</h2>
-        <form className="mt-5 space-y-4" onSubmit={submit}>
-          <label className="block font-semibold">
+      <section className="mx-auto flex w-full max-w-md flex-col justify-center px-6 py-10">
+        <h2 className="text-2xl font-semibold tracking-tight">
+          {isNew ? "Create your account" : "Welcome back"}
+        </h2>
+        <form className="mt-6 space-y-5" onSubmit={submit}>
+          <label className="label">
             Email
             <input
               className="field"
@@ -68,8 +96,9 @@ export default function AuthScreen({ onLogIn }) {
               onChange={(e) => setEmail(e.target.value)}
             />
           </label>
-          <label className="block font-semibold">
-            Password{isNew && ", at least 8 characters"}
+          <label className="label">
+            Password
+            {isNew && <span className="font-normal text-muted"> (at least 8 characters)</span>}
             <input
               className="field"
               type="password"
@@ -82,7 +111,7 @@ export default function AuthScreen({ onLogIn }) {
           </label>
           {isNew && <ProfileFields profile={profile} onChange={setProfile} />}
           {error && (
-            <p role="alert" className="font-semibold text-chilli">
+            <p role="alert" className="text-sm text-chilli">
               {error}
             </p>
           )}
@@ -91,7 +120,7 @@ export default function AuthScreen({ onLogIn }) {
           </button>
         </form>
         <button
-          className="mt-4 self-start py-2 font-semibold text-leaf underline underline-offset-4"
+          className="button-plain mt-2 text-muted hover:text-ink"
           onClick={() => {
             setIsNew(!isNew);
             setError(null);

@@ -36,7 +36,7 @@ export default function ProfileFields({ profile, onChange }) {
   return (
     <>
       <div className="grid grid-cols-2 gap-3">
-        <label className="font-semibold">
+        <label className="label">
           City
           <select className="field" value={profile.city} onChange={(e) => set("city", e.target.value)}>
             {CITIES.map((city) => (
@@ -44,7 +44,7 @@ export default function ProfileFields({ profile, onChange }) {
             ))}
           </select>
         </label>
-        <label className="font-semibold">
+        <label className="label">
           Diet
           <select className="field" value={profile.diet} onChange={(e) => set("diet", e.target.value)}>
             {Object.entries(DIETS).map(([value, name]) => (
@@ -56,7 +56,7 @@ export default function ProfileFields({ profile, onChange }) {
         </label>
       </div>
 
-      <label className="block font-semibold">
+      <label className="label">
         Delivery address
         <input
           className="field"
@@ -68,12 +68,12 @@ export default function ProfileFields({ profile, onChange }) {
       </label>
 
       <fieldset>
-        <legend className="font-semibold">Allergies</legend>
+        <legend className="label">Allergies</legend>
         <div className="mt-1.5 flex flex-wrap gap-2">
           {ALLERGENS.map((allergen) => (
             <label
               key={allergen}
-              className="cursor-pointer rounded-full border border-line bg-white px-3 py-1.5 text-sm has-checked:border-chilli has-checked:bg-chilli has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-leaf"
+              className="flex min-h-10 cursor-pointer items-center rounded-full border border-line bg-white px-3.5 text-sm transition-colors hover:bg-soft has-checked:border-ink has-checked:bg-ink has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-leaf"
             >
               <input
                 type="checkbox"
@@ -86,7 +86,7 @@ export default function ProfileFields({ profile, onChange }) {
           ))}
         </div>
         <input
-          className="field"
+          className="field mt-3"
           aria-label="Other allergies, separated by commas"
           placeholder="Others, separated by commas"
           value={other}
@@ -97,8 +97,8 @@ export default function ProfileFields({ profile, onChange }) {
         />
       </fieldset>
 
-      <label className="block font-semibold">
-        Usual budget per order, in ₹ (optional)
+      <label className="label">
+        Usual budget per order, in ₹ <span className="font-normal text-muted">(optional)</span>
         <input
           className="field"
           type="number"

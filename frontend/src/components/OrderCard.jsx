@@ -37,10 +37,10 @@ export default function OrderCard({ order: placedOrder, token }) {
   const current = stages.indexOf(order.status);
 
   return (
-    <section className="card max-w-md space-y-3" aria-label="Your order">
+    <section className="card max-w-md space-y-4" aria-label="Your order">
       <div className="flex items-baseline justify-between gap-3">
-        <h3 className="font-bold">{order.restaurant_name}</h3>
-        <p role="status" className={`font-bold ${cancelled ? "text-chilli" : "text-leaf"}`}>
+        <h3 className="font-semibold">{order.restaurant_name}</h3>
+        <p role="status" className={`text-sm font-medium ${cancelled ? "text-chilli" : "text-leaf"}`}>
           {cancelled ? "Cancelled" : STAGES[order.status]}
         </p>
       </div>
@@ -49,7 +49,7 @@ export default function OrderCard({ order: placedOrder, token }) {
           {stages.map((stage, index) => (
             <div
               key={stage}
-              className={`h-2 rounded-full ${index <= current ? "bg-turmeric" : "bg-line"}`}
+              className={`h-1 rounded-full transition-colors ${index <= current ? "bg-leaf" : "bg-line"}`}
             />
           ))}
         </div>
@@ -65,7 +65,7 @@ export default function OrderCard({ order: placedOrder, token }) {
         </button>
       )}
       {error && (
-        <p role="alert" className="text-sm font-semibold text-chilli">
+        <p role="alert" className="text-sm text-chilli">
           {error}
         </p>
       )}

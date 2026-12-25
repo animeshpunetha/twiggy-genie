@@ -4,6 +4,7 @@ import { request } from "./api.js";
 import AuthScreen from "./components/AuthScreen.jsx";
 import CartPanel from "./components/CartPanel.jsx";
 import Chat from "./components/Chat.jsx";
+import Icon from "./components/Icon.jsx";
 import Settings from "./components/Settings.jsx";
 import { useChat } from "./useChat.js";
 
@@ -49,21 +50,23 @@ function Home({ token, onLogOut }) {
 
   return (
     <div className="flex h-dvh flex-col">
-      <header className="flex items-center gap-2 border-b border-line bg-white px-4 py-3">
-        <img src="/favicon.svg" alt="" className="size-8 max-sm:mr-auto" />
-        <h1 className="mr-auto text-lg font-bold max-sm:sr-only">Twiggy Genie</h1>
+      <header className="flex items-center gap-1 border-b border-line bg-white px-4 py-2">
+        <img src="/favicon.svg" alt="" className="mr-2 size-7 max-sm:mr-auto" />
+        <h1 className="mr-auto font-semibold tracking-tight max-sm:sr-only">Twiggy Genie</h1>
         <button
-          className="button-quiet px-3 py-2 text-sm"
+          className="button-plain"
           onClick={chat.startNew}
           disabled={chat.busy || chat.messages.length === 0}
         >
+          <Icon name="plus" className="size-4.5" />
           New chat
         </button>
-        <button className="button-quiet px-3 py-2 text-sm" onClick={() => setShowSettings(true)}>
+        <button className="button-plain" onClick={() => setShowSettings(true)}>
+          <Icon name="user" className="size-4.5" />
           Profile
         </button>
         <button
-          className="button px-3 py-2 text-sm lg:hidden"
+          className="button-plain bg-soft lg:hidden"
           onClick={() => setShowCart(!showCart)}
           aria-expanded={showCart}
         >
@@ -76,7 +79,7 @@ function Home({ token, onLogOut }) {
           <Chat chat={chat} token={token} profile={profile} />
         </div>
         <aside
-          className={`w-full overflow-y-auto p-4 lg:block lg:w-80 lg:border-l lg:border-line ${showCart ? "" : "hidden"}`}
+          className={`w-full overflow-y-auto p-6 lg:block lg:w-88 lg:border-l lg:border-line ${showCart ? "" : "hidden"}`}
         >
           <CartPanel cart={cart} token={token} busy={chat.busy} onChange={setCart} />
         </aside>
