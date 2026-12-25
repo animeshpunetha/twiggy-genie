@@ -3,6 +3,7 @@
 from datetime import datetime
 from enum import StrEnum
 from typing import Annotated
+from uuid import UUID, uuid4
 
 from pydantic import AfterValidator, BaseModel, EmailStr, Field
 
@@ -226,3 +227,11 @@ class PlaceOrderOut(BaseModel):
     order: OrderOut | None = None
     # A new id, set only when the user has to confirm a second time.
     confirmation_id: str | None = None
+
+
+# --- Genie chat -------------------------------------------------------------
+
+
+class ChatIn(BaseModel):
+    message: str = Field(min_length=1, max_length=1000)
+    conversation_id: UUID = Field(default_factory=uuid4, description="Leave out to start a chat")

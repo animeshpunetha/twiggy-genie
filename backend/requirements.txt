@@ -8,3 +8,4 @@ psycopg[binary]==3.3.11
 PyJWT==2.15.1
 pwdlib[argon2]==0.4.2
 mcp==2.4.1
+google-genai==3.12.0

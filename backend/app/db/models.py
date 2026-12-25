@@ -3,7 +3,15 @@
 import uuid
 from datetime import UTC, datetime
 
-from sqlalchemy import JSON, CheckConstraint, DateTime, ForeignKey, String, TypeDecorator
+from sqlalchemy import (
+    JSON,
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    Index,
+    String,
+    TypeDecorator,
+)
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
@@ -159,3 +167,16 @@ class OrderItem(Base):
     name: Mapped[str]
     unit_price: Mapped[int]
     quantity: Mapped[int]
+
+
+class ChatMessage(Base):
+    """One step of a Genie chat: a user message, an AI reply or tool results."""
+
+    __tablename__ = "chat_messages"
+    __table_args__ = (Index("ix_chat_messages_conversation", "user_id", "conversation_id"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"))
+    conversation_id: Mapped[str] = mapped_column(String(36))
+    content: Mapped[str]  # JSON in the format the LLM uses, so it can be sent back unchanged
+    created_at: Mapped[datetime] = mapped_column(UtcDateTime, default=utc_now)

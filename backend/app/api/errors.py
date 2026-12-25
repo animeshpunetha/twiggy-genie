@@ -12,6 +12,7 @@ STATUS_CODES = {
     ErrorCode.DISH_NOT_FOUND: 404,
     ErrorCode.ORDER_NOT_FOUND: 404,
     ErrorCode.RATE_LIMITED: 429,
+    ErrorCode.GENIE_UNAVAILABLE: 503,
 }
 DEFAULT_STATUS = 409  # valid request, but a business rule says no
 

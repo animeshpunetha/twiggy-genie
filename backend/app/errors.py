@@ -29,6 +29,8 @@ class ErrorCode(StrEnum):
     CART_CHANGED = "CART_CHANGED"
     CANNOT_CANCEL = "CANNOT_CANCEL"
 
+    GENIE_UNAVAILABLE = "GENIE_UNAVAILABLE"
+
 
 class AppError(Exception):
     def __init__(self, code: ErrorCode, message: str):

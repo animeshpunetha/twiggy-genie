@@ -4,11 +4,11 @@ Order food from any AI assistant, over MCP.
 
 **Live:** https://twiggy-genie-mf1d.onrender.com (API docs at `/docs`, MCP server at `/mcp`)
 
-**Status:** the Commerce API, safety rules and MCP server are done. Genie chat and evals come next.
+**Status:** the Commerce API, safety rules, MCP server and Genie agent are done. The website and evals come next.
 
 ## Run locally (Windows PowerShell)
 
-1. Copy `.env.example` to `.env` in the repo root and fill in `DATABASE_URL` and `JWT_SECRET`.
+1. Copy `.env.example` to `.env` in the repo root and fill in `DATABASE_URL`, `JWT_SECRET` and `GEMINI_API_KEY`.
 2. Then:
 
 ```powershell
@@ -66,6 +66,18 @@ To check a server from end to end with a real MCP client:
 cd backend
 python scripts/check_mcp.py https://twiggy-genie-mf1d.onrender.com
 ```
+
+## Chat with Genie in the terminal
+
+Start the server, then in a second terminal:
+
+```powershell
+cd backend
+.venv\Scripts\Activate.ps1
+python scripts/chat.py --diet veg --allergens peanut --city Bengaluru
+```
+
+Genie is a small loop around Gemini that uses the same `/mcp` tools as every other assistant. It places an order only if the user has already seen the preview and their latest message says yes. That check is in `app/agent/gate.py`, not in the prompt.
 
 ## Run tests
 

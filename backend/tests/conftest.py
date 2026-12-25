@@ -11,6 +11,7 @@ from pathlib import Path
 sqlite_file = Path(tempfile.mkdtemp()) / "test.db"
 os.environ["DATABASE_URL"] = os.environ.get("TEST_DATABASE_URL") or f"sqlite:///{sqlite_file}"
 os.environ["JWT_SECRET"] = "test-secret-that-is-long-enough-for-hs256"
+os.environ["GEMINI_API_KEY"] = ""  # tests must never call the real model
 
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
