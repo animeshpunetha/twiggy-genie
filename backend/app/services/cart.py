@@ -93,7 +93,8 @@ def _put_dish(
         raise AppError(
             ErrorCode.DIFFERENT_RESTAURANT,
             f"The cart has food from {cart.restaurant.name}. One order can only be from one "
-            "restaurant. Use replace_cart to start a new cart.",
+            "restaurant. Nothing was changed. Ask the user whether to replace the cart or order "
+            "this separately afterwards.",
         )
 
     keeps_quantity = change.mode is CartMode.ADD and current and not change.replace_cart

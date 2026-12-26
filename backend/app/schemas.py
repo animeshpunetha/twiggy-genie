@@ -151,7 +151,13 @@ Mode = Annotated[
         description="'add' increases the quantity. 'set' replaces it, and set 0 removes the dish."
     ),
 ]
-ReplaceCart = Annotated[bool, Field(description="Empty the cart first, e.g. to switch restaurants")]
+ReplaceCart = Annotated[
+    bool,
+    Field(
+        description="Removes ALL food already in the cart first. Only if the user wants something "
+        "else instead, never when they are adding to it"
+    ),
+]
 
 
 class AddToCartIn(BaseModel):

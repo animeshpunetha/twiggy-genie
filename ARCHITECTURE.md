@@ -86,6 +86,7 @@ This part is in the prompt, because a wrong guess only costs one more message. A
 |---|---|---|
 | Our own agent loop, no LangGraph | One loop with 8 tools is short and easy to explain | A complex flow with many branches would need more structure |
 | Genie calls our own `/mcp` | It is tested through the same path as every other assistant | A little extra work per tool call |
+| One restaurant per cart | Each order has one kitchen, one ETA and one status | Food from two restaurants needs two orders |
 | Order status is calculated from the time since ordering | No background job, and it survives restarts | Real kitchens would need stored updates |
 | Live status checks the database every 3 seconds per open order | Simple, and enough for a demo | Many users would need Postgres `LISTEN/NOTIFY` or Redis |
 | Every address uses its city's centre | The dataset has no maps, so distances need a fixed point | ETAs are the same for everyone in a city |
