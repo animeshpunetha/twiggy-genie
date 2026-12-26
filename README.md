@@ -157,6 +157,6 @@ Tests use a temporary SQLite file, so they never touch your real database. Set `
 ## How AI was used
 
 - **Claude** wrote most of the code, tests and docs, one phase at a time, from a plan agreed before any code was written.
-- **Decisions made by me:** Python and FastAPI, free hosting, a simple agent loop without LangGraph, no delivery fee, and a second yes when an order goes over the user's own budget.
+- **Decisions made by me:** Python and FastAPI, free hosting while building and a small always-on Render plan for the submission, a simple agent loop without LangGraph, no delivery fee, and a second yes when an order goes over the user's own budget.
 - **Checks:** I ran the tests on my laptop and pushed every commit. The live site was tested after each phase, and the first eval run was saved before anything was fixed.
 - **Gemini** (`gemini-3.5-flash-lite`) runs Genie in the live app.

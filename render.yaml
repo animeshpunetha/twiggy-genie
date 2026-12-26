@@ -2,7 +2,7 @@ services:
   - type: web
     name: twiggy-genie
     runtime: python
-    plan: free
+    plan: 0.5c-512mb
     region: singapore
     rootDir: backend
     # One service for everything: FastAPI also serves the built website.
