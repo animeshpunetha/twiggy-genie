@@ -12,7 +12,7 @@ Order food from any AI assistant, over MCP.
 |---|---|---|
 | M1 | Sign up, log in, profile with diet, allergens and budget | Done |
 | M2 | Search, menus, carts and orders with a live status simulator | Done |
-| M3 | MCP server with 8 typed tools and a token per user | Done, tested in MCP Inspector |
+| M3 | MCP server with 8 typed tools and a token per user | Done, tested in MCP Inspector and Cursor |
 | M4 | Genie: multi-turn orders, one clarifying question, a preview and a yes | Done |
 | M5 | Diet, allergen, ₹2,000 and prompt injection guardrails in code | Done |
 | M6 | Evals over all 40 sample requests | Done, [results below](#results) |
