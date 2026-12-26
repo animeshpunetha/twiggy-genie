@@ -49,6 +49,15 @@ npm run dev
 
 Open http://localhost:5173. On the live site, `npm run build` creates `frontend/dist` and FastAPI serves it, so there is only one server.
 
+## Test login
+
+A demo account on the live site, with no personal data in it:
+
+- **Email:** `demo@example.com`
+- **Password:** `twiggy-demo-2026`
+
+Its profile is vegetarian with a peanut allergy, in Bengaluru, with a usual budget of ₹500. For automated tests, use a token instead:
+
 ## Get a test token
 
 ```
